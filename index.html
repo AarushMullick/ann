@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Anniversary, Mumma & Papa</title>
+    
+    <!-- Google Fonts: Playfair Display, Cormorant Garamond, and Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ivory: '#FAF7F2',
+                        cream: '#F3ECE1',
+                        champagne: '#C8A26B',
+                        'champagne-light': '#E5D1B0',
+                        burgundy: '#4A1C24',
+                        'burgundy-deep': '#2C1317',
+                        rosewood: '#7A3542',
+                        blush: '#EFE2DF'
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        editorial: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Editorial Styling */
+        body {
+            background-color: #FAF7F2;
+            color: #4A1C24;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Subtle paper grain overlay */
+        .bg-paper {
+            background-image: radial-gradient(rgba(200, 162, 107, 0.08) 1px, transparent 0);
+            background-size: 32px 32px;
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(255, 252, 247, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(200, 162, 107, 0.28);
+            box-shadow: 0 10px 40px -10px rgba(74, 28, 36, 0.08);
+        }
+
+        /* Gift Mode Hiding Logic */
+        body.gift-mode .edit-only {
+            display: none !important;
+        }
+        body.gift-mode [contenteditable="true"] {
+            outline: none !important;
+            border-color: transparent !important;
+            background: transparent !important;
+            cursor: default !important;
+        }
+
+        /* Editable visual cue in Edit Mode */
+        body:not(.gift-mode) .editable-field {
+            border-bottom: 1px dashed rgba(200, 162, 107, 0.55);
+            transition: all 0.2s ease;
+            border-radius: 4px;
+            padding: 0 4px;
+        }
+        body:not(.gift-mode) .editable-field:hover,
+        body:not(.gift-mode) .editable-field:focus {
+            background: rgba(200, 162, 107, 0.12);
+            outline: none;
+            border-bottom-color: #C8A26B;
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Polaroid Style */
+        .polaroid-card {
+            background: #FFFFFF;
+            padding: 14px 14px 24px 14px;
+            box-shadow: 0 12px 30px -8px rgba(74, 28, 36, 0.14), 0 2px 6px rgba(74, 28, 36, 0.05);
+            border: 1px solid rgba(200, 162, 107, 0.2);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+        }
+        .polaroid-card:hover {
+            transform: translateY(-6px) rotate(0deg) !important;
+            box-shadow: 0 22px 42px -10px rgba(74, 28, 36, 0.2);
+            z-index: 10;
+        }
+
+        /* Ken Burns Slideshow Animation */
+        @keyframes kenBurns {
+            0% { transform: scale(1) translate(0, 0); }
+            100% { transform: scale(1.12) translate(-1.5%, -1%); }
+        }
+        .ken-burns-active {
+            animation: kenBurns 7.5s ease-in-out forwards;
+        }
+        .ken-burns-paused {
+            animation-play-state: paused !important;
+        }
+
+        /* Wax-Sealed Envelope Animation */
+        .envelope-wrapper {
+            perspective: 1200px;
+        }
+        .envelope-flap {
+            transform-origin: top center;
+            transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .envelope-open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 5;
+        }
+        .wax-seal {
+            transition: transform 0.4s ease, opacity 0.4s ease;
+            box-shadow: 0 6px 16px rgba(74, 28, 36, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.25);
+        }
+        .envelope-open .wax-seal {
+            opacity: 0;
+            transform: scale(0.6) translateY(-10px);
+            pointer-events: none;
+        }
+        .letter-paper {
+            transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s, opacity 0.7s ease 0.35s;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF7F2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D8BE94;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C8A26B;
+        }
+    </style>
+</head>
+<body class="bg-paper text-burgundy antialiased selection:bg-champagne/30 selection:text-burgundy-deep">
+
+    <!-- Background Bokeh & Petals Canvas -->
+    <canvas id="bokehCanvas" class="fixed inset-0 pointer-events-none z-0 opacity-75"></canvas>
+
+    <!-- Navigation Bar -->
+    <nav class="sticky top-0 z-40 glass-card border-b border-champagne/25 transition-all">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="#hero" class="flex items-center gap-2 group">
+                <span class="w-8 h-8 rounded-full bg-burgundy text-ivory flex items-center justify-center font-serif italic text-sm shadow-sm group-hover:bg-rosewood transition-colors">
+                    &amp;
+                </span>
+                <span class="font-serif text-lg sm:text-xl tracking-wide text-burgundy font-medium">Mumma &amp; Papa</span>
+            </a>
+
+            <div class="hidden md:flex items-center gap-7 text-sm font-medium text-burgundy/80">
+                <a href="#hero" class="hover:text-champagne transition-colors">Milestone</a>
+                <a href="#gallery" class="hover:text-champagne transition-colors">Memories</a>
+                <a href="#letter" class="hover:text-champagne transition-colors">Anniversary Letter</a>
+                <a href="#wishes" class="hover:text-champagne transition-colors">Family Wishes</a>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="navSlideshowBtn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-burgundy text-ivory text-xs sm:text-sm font-medium hover:bg-rosewood transition-all shadow-sm hover:shadow-md">
+                    <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <span>Play Slideshow</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <header id="hero" class="relative z-10 pt-10 pb-20 sm:pt-16 sm:pb-28 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-5xl mx-auto text-center">
+            <!-- Ornamental Badge -->
+            <div class="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-cream/90 border border-champagne/40 text-champagne text-xs uppercase tracking-[0.22em] font-medium mb-6 shadow-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-champagne"></span>
+                <span>Celebrating a Lifetime of Love</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-champagne"></span>
+            </div>
+
+            <!-- Editable Hero Title -->
+            <h1 id="heroTitle" contenteditable="true" spellcheck="false"
+                class="editable-field font-serif text-4xl sm:text-6xl lg:text-7xl font-medium text-burgundy-deep tracking-tight leading-tight mb-4 inline-block">
+                Happy Anniversary, Mumma &amp; Papa
+            </h1>
+
+            <!-- Editable Subtitle -->
+            <p id="heroSubtitle" contenteditable="true" spellcheck="false"
+               class="editable-field font-editorial italic text-xl sm:text-2xl lg:text-3xl text-rosewood/90 max-w-2xl mx-auto mb-10 block">
+                Every year together is a testament to your grace, laughter, and unwavering devotion.
+            </p>
+
+            <!-- Framed Hero Photo Slot -->
+            <div class="relative max-w-3xl mx-auto mb-12 group">
+                <div class="p-3 sm:p-4 rounded-3xl glass-card shadow-xl border border-champagne/40">
+                    <!-- <img src="img3.jpg" alt=""> -->
+                    <div id="heroPhotoContainer" class="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-2xl overflow-hidden bg-cream flex items-center justify-center cursor-pointer">
+                        <!-- Uploaded Hero Image --> 
+                         <!-- <img src="img3.jpg" alt=""> -->
+                        <!-- <img id="heroPhotoImg" src="img3.jpg" alt="Mumma and Papa" class="hidden w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"> -->
+
+                        <!-- Elegant Romantic SVG Placeholder -->
+                        <div id="heroPlaceholder" class="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#FBF7F0] via-[#F4EAE0] to-[#EDE0D4]">
+                           <img src="img3.jpg" alt=""> <svg class="w-24 h-24 sm:w-32 sm:h-32 text-champagne/80 mb-4" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="46" cy="60" r="24" stroke="currentColor" stroke-width="2.2"/>
+                                <circle cx="74" cy="60" r="24" stroke="currentColor" stroke-width="2.2"/>
+                                <path d="M60 32L63.5 38.5L70 42L63.5 45.5L60 52L56.5 45.5L50 42L56.5 38.5L60 32Z" fill="#C8A26B" opacity="0.6"/>
+                                <path d="M26 92C40 84 80 84 94 92" stroke="#7A3542" stroke-width="1.2" stroke-linecap="round" opacity="0.45"/>
+                            </svg>
+                            <!-- <p class="font-serif text-xl sm:text-2xl text-burgundy mb-1">Your Favorite Portrait of Mumma &amp; Papa</p> -->
+                            <!-- <p class="text-xs sm:text-sm text-rosewood/75 edit-only">Click anywhere here to upload their hero photo</p> -->
+                        </div>
+
+                        <!-- Hover Upload Overlay (Edit Mode Only) -->
+                        <!-- <div class="edit-only absolute inset-0 bg-burgundy-deep/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                            <span class="px-5 py-2.5 rounded-full bg-ivory/95 text-burgundy text-sm font-medium shadow-lg flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                                Change Hero Photo
+                            </span>
+                        </div> -->
+                    </div>
+                </div>
+                <input type="file" id="heroPhotoInput" accept="image/*" class="hidden">
+            </div>
+
+            <!-- Live Milestone Counter -->
+            <div class="max-w-3xl mx-auto glass-card rounded-3xl p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 mb-6 pb-4 border-b border-champagne/25">
+                    <div class="text-left">
+                        <p class="text-xs uppercase tracking-[0.2em] text-champagne font-semibold">Together Since</p>
+                        <p id="weddingDateDisplay" class="font-serif text-lg sm:text-xl text-burgundy">December 8, 2001</p>
+                    </div>
+                    <!-- Wedding Date Picker (Edit Mode Only) -->
+                    <div class="edit-only flex items-center gap-2 bg-cream/80 px-3 py-1.5 rounded-xl border border-champagne/30">
+                        <label for="weddingDateInput" class="text-xs font-medium text-rosewood">Wedding Date:</label>
+                        <input type="date" id="weddingDateInput" class="bg-transparent text-xs sm:text-sm text-burgundy font-medium focus:outline-none cursor-pointer">
+                    </div>
+                </div>
+
+                <!-- Ticking Counter Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+                    <div class="bg-ivory/80 rounded-2xl p-4 border border-champagne/20 shadow-sm">
+                        <div id="countYears" class="font-serif text-3xl sm:text-4xl font-semibold text-burgundy-deep">25</div>
+                        <div class="text-xs uppercase tracking-[0.18em] text-champagne mt-1 font-medium">Years</div>
+                    </div>
+                    <div class="bg-ivory/80 rounded-2xl p-4 border border-champagne/20 shadow-sm">
+                        <div id="countMonths" class="font-serif text-3xl sm:text-4xl font-semibold text-burgundy-deep">0</div>
+                        <div class="text-xs uppercase tracking-[0.18em] text-champagne mt-1 font-medium">Months</div>
+                    </div>
+                    <div class="bg-ivory/80 rounded-2xl p-4 border border-champagne/20 shadow-sm">
+                        <div id="countDays" class="font-serif text-3xl sm:text-4xl font-semibold text-burgundy-deep">0</div>
+                        <div class="text-xs uppercase tracking-[0.18em] text-champagne mt-1 font-medium">Days</div>
+                    </div>
+                    <div class="bg-ivory/80 rounded-2xl p-4 border border-champagne/20 shadow-sm">
+                        <div id="countHours" class="font-serif text-3xl sm:text-4xl font-semibold text-burgundy-deep">0</div>
+                        <div class="text-xs uppercase tracking-[0.18em] text-champagne mt-1 font-medium">Hours</div>
+                    </div>
+                </div>
+                <p id="countSubtick" class="text-xs text-rosewood/70 mt-4 font-medium tracking-wide">
+                    ...and every precious minute &amp; second in between.
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- PHOTO GALLERY & MEMORY TIMELINE -->
+    <section id="gallery" class="relative z-10 py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-cream/45 border-y border-champagne/20">
+        <div class="max-w-6xl mx-auto">
+            <!-- Section Header & Controls -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal">
+                <div>
+                    <p class="text-xs uppercase tracking-[0.22em] text-champagne font-semibold mb-2">Captured Mummaents</p>
+                    <h2 class="font-serif text-3xl sm:text-5xl text-burgundy-deep font-medium">Memory Gallery</h2>
+                    <p class="font-editorial italic text-lg sm:text-xl text-rosewood/85 mt-1">A curated collection of chapters you’ve written together.</p>
+                </div>
+
+                <!-- View Toggle & Slideshow Button -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="inline-flex p-1 rounded-full bg-ivory border border-champagne/35 shadow-sm">
+                        <button id="viewGridBtn" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all bg-burgundy text-ivory">
+                            Editorial Grid
+                        </button>
+                        <button id="viewPolaroidBtn" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all text-burgundy hover:text-champagne">
+                            Polaroid
+                        </button>
+                    </div>
+                    <button id="gallerySlideshowBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-burgundy/30 bg-ivory text-burgundy text-xs sm:text-sm font-medium hover:bg-burgundy hover:text-ivory transition-all shadow-sm">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        <span>Slideshow</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Multi-Photo Drag & Drop Uploader (Edit Mode Only) -->
+            <div id="dropZone" class="edit-only reveal mb-10 rounded-3xl border-2 border-dashed border-champagne/55 bg-ivory/75 hover:bg-ivory hover:border-champagne transition-all p-6 sm:p-8 text-center cursor-pointer group">
+                <input type="file" id="multiPhotoInput" accept="image/*" multiple class="hidden">
+                <div class="w-12 h-12 rounded-full bg-cream border border-champagne/30 flex items-center justify-center mx-auto mb-3 text-champagne group-hover:scale-110 transition-transform">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                    </svg>
+                </div>
+                <h3 class="font-serif text-lg sm:text-xl text-burgundy mb-1">Add Photos of Mumma &amp; Papa</h3>
+                <p class="text-xs sm:text-sm text-rosewood/75">Drag &amp; drop multiple photos here, or <span class="underline text-burgundy font-medium">browse your device</span>. Everything saves locally in your browser.</p>
+            </div>
+
+            <!-- Gallery Grid Container -->
+            <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-8">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- INTERACTIVE WAX-SEALED ANNIVERSARY LETTER -->
+    <section id="letter" class="relative z-10 py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mx-auto text-center reveal">
+            <p class="text-xs uppercase tracking-[0.22em] text-champagne font-semibold mb-2">From Our Hearts</p>
+            <h2 class="font-serif text-3xl sm:text-5xl text-burgundy-deep font-medium mb-4">A Note for You</h2>
+            <p class="font-editorial italic text-lg sm:text-xl text-rosewood/85 mb-12">Click the wax seal to open your anniversary letter.</p>
+
+            <!-- Envelope Container -->
+            <div id="envelopeContainer" class="envelope-wrapper relative max-w-2xl mx-auto">
+                <!-- Closed / Animated Envelope State -->
+                <div id="envelopeBox" class="relative rounded-2xl bg-[#F2E7D8] border border-champagne/45 shadow-2xl overflow-hidden transition-all duration-700 min-h-[260px] sm:min-h-[300px] flex flex-col items-center justify-center p-6 sm:p-10 cursor-pointer">
+                    
+                    <!-- Envelope Top Flap -->
+                    <div class="envelope-flap absolute top-0 left-0 right-0 h-36 sm:h-44 bg-gradient-to-b from-[#EADBC6] to-[#F2E7D8] border-b border-champagne/35 z-20"
+                         style="clip-path: polygon(0 0, 100% 0, 50% 100%);">
+                    </div>
+
+                    <!-- Wax Seal Button -->
+                    <button id="waxSealBtn" type="button" aria-label="Open Anniversary Letter"
+                            class="wax-seal relative z-30 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-[#8E2A3A] via-[#6A1B27] to-[#4A121B] border-2 border-[#B65462]/50 flex flex-col items-center justify-center text-champagne-light hover:scale-105 transition-transform">
+                        <span class="font-serif italic text-2xl sm:text-3xl leading-none">&amp;</span>
+                        <span class="text-[9px] uppercase tracking-[0.2em] mt-1 opacity-85">Open</span>
+                    </button>
+
+                    <!-- Revealed Letter Content -->
+                    <div id="letterContent" class="letter-paper hidden w-full text-left bg-ivory rounded-xl p-6 sm:p-10 border border-champagne/35 shadow-inner relative z-10">
+                        <div class="flex items-center justify-between mb-6 pb-3 border-b border-champagne/25">
+                            <span class="font-editorial italic text-lg text-champagne">Dearest Mumma &amp; Papa,</span>
+                            <button id="closeLetterBtn" type="button" class="text-xs uppercase tracking-widest text-rosewood/70 hover:text-burgundy transition-colors">
+                                Fold Letter
+                            </button>
+                        </div>
+
+                        <div id="letterBody" contenteditable="true" spellcheck="true"
+                             class="editable-field font-editorial text-xl sm:text-2xl leading-relaxed text-burgundy-deep space-y-4 min-h-[160px] whitespace-pre-line">
+Watching the two of you build a life together has been our greatest privilege. Through every season, you have shown us what patience, kindness, and unconditional love truly look like.
+
+Thank you for the laughter around the dinner table, the quiet support during life's storms, and the warm home you’ve always created for us. May the years ahead bring you endless joy, health, and new adventures side by side.</div>
+
+                        <div class="mt-8 pt-4 border-t border-champagne/20 flex items-center justify-between">
+                            <div id="letterSignature" contenteditable="true" spellcheck="false"
+                                 class="editable-field font-serif italic text-lg sm:text-xl text-rosewood">
+                                With all our love, Forever &amp; Always - Your Loving Son Rishi &hearts; 
+                            </div>
+                            <span class="text-champagne text-xl">❦</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAMILY WISHES WALL -->
+    <section id="wishes" class="relative z-10 py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-cream/45 border-t border-champagne/20">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+                <p class="text-xs uppercase tracking-[0.22em] text-champagne font-semibold mb-2">Keepsake Notes</p>
+                <h2 class="font-serif text-3xl sm:text-5xl text-burgundy-deep font-medium mb-3">Family Wishes Wall</h2>
+                <p class="font-editorial italic text-lg sm:text-xl text-rosewood/85">Leave a heartfelt anniversary toast or favorite memory for Mumma &amp; Papa.</p>
+            </div>
+
+            <!-- Add Wish Form -->
+            <form id="wishForm" class="max-w-2xl mx-auto glass-card rounded-3xl p-6 sm:p-8 mb-12 reveal">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label for="wishName" class="block text-xs uppercase tracking-wider text-rosewood font-medium mb-1.5">Your Name</label>
+                        <input type="text" id="wishName" required placeholder="e.g., Sarah"
+                               class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-champagne/35 text-burgundy text-sm focus:outline-none focus:border-champagne">
+                    </div>
+                    <div>
+                        <label for="wishRelation" class="block text-xs uppercase tracking-wider text-rosewood font-medium mb-1.5">Relation (Optional)</label>
+                        <input type="text" id="wishRelation" placeholder="e.g., Daughter, Brother, Friend"
+                               class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-champagne/35 text-burgundy text-sm focus:outline-none focus:border-champagne">
+                    </div>
+                </div>
+                <div class="mb-5">
+                    <label for="wishMessage" class="block text-xs uppercase tracking-wider text-rosewood font-medium mb-1.5">Your Anniversary Wish</label>
+                    <textarea id="wishMessage" rows="3" required placeholder="Write something warm and memorable..."
+                              class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-champagne/35 text-burgundy text-sm focus:outline-none focus:border-champagne resize-none"></textarea>
+                </div>
+                <div class="flex justify-end">
+                    <button type="submit" class="px-6 py-2.5 rounded-full bg-burgundy text-ivory text-sm font-medium hover:bg-rosewood transition-all shadow-md hover:shadow-lg">
+                        Post Keepsake Note
+                    </button>
+                </div>
+            </form>
+
+            <!-- Wishes Cards Grid -->
+            <div id="wishesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="relative z-10 py-10 text-center border-t border-champagne/25 bg-ivory">
+        <p class="font-serif italic text-lg text-burgundy mb-1">Happy Anniversary, Mumma &amp; Papa</p>
+        <p class="text-xs text-rosewood/65 tracking-wider uppercase">• Made with love by Rishi • </p>
+    </footer>
+
+    <!-- FLOATING GIFT MODE TOGGLE -->
+    <button id="giftModeToggle" type="button"
+            class="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-full glass-card border border-champagne/50 shadow-xl text-xs sm:text-sm font-medium text-burgundy hover:bg-burgundy hover:text-ivory transition-all">
+        <span id="giftModeDot" class="w-2.5 h-2.5 rounded-full bg-champagne"></span>
+        <span id="giftModeLabel">Switch to Gift Mode</span>
+    </button>
+
+    <!-- LIGHTBOX MODAL -->
+    <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-burgundy-deep/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-8">
+        <button id="lightboxClose" aria-label="Close Lightbox" class="absolute top-5 right-5 w-11 h-11 rounded-full bg-ivory/10 hover:bg-ivory/20 text-ivory flex items-center justify-center transition-colors">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+
+        <button id="lightboxPrev" aria-label="Previous Photo" class="absolute left-3 sm:left-6 w-11 h-11 rounded-full bg-ivory/10 hover:bg-ivory/20 text-ivory flex items-center justify-center transition-colors">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+
+        <div class="max-w-4xl w-full flex flex-col items-center">
+            <div id="lightboxVisual" class="w-full max-h-[72vh] flex items-center justify-center overflow-hidden rounded-2xl shadow-2xl">
+                <!-- Image or SVG rendered here -->
+            </div>
+            <div class="mt-5 text-center">
+                <span id="lightboxYear" class="inline-block px-3 py-0.5 rounded-full bg-champagne/25 text-champagne-light text-xs uppercase tracking-widest mb-2"></span>
+                <h3 id="lightboxCaption" class="font-serif text-xl sm:text-2xl text-ivory"></h3>
+            </div>
+        </div>
+
+        <button id="lightboxNext" aria-label="Next Photo" class="absolute right-3 sm:right-6 w-11 h-11 rounded-full bg-ivory/10 hover:bg-ivory/20 text-ivory flex items-center justify-center transition-colors">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+    </div>
+
+    <!-- CINEMATIC SLIDESHOW MODAL -->
+    <div id="slideshowModal" class="fixed inset-0 z-50 hidden bg-[#1A0B0E] flex flex-col items-center justify-center overflow-hidden">
+        <!-- Slideshow Stage -->
+        <div id="slideshowStage" class="relative w-full h-full flex items-center justify-center overflow-hidden">
+            <!-- Active slide injected here -->
+        </div>
+
+        <!-- Subtle Vignette & Caption Overlay -->
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1A0B0E]/90 via-transparent to-[#1A0B0E]/50"></div>
+
+        <!-- Top Controls -->
+        <div class="absolute top-5 left-6 right-6 flex items-center justify-between z-20">
+            <div class="flex items-center gap-3">
+                <span class="w-2 h-2 rounded-full bg-champagne animate-pulse"></span>
+                <span class="font-serif italic text-ivory/90 text-sm sm:text-base">Anniversary Cinema</span>
+            </div>
+            <button id="slideshowClose" class="px-4 py-1.5 rounded-full bg-ivory/10 hover:bg-ivory/20 text-ivory text-xs sm:text-sm backdrop-blur-md transition-colors">
+                Exit Slideshow
+            </button>
+        </div>
+
+        <!-- Bottom Caption & Playback Controls -->
+        <div class="absolute bottom-8 left-6 right-6 z-20 flex flex-col items-center text-center">
+            <span id="slideYear" class="text-xs uppercase tracking-[0.25em] text-champagne-light mb-1.5"></span>
+            <h3 id="slideCaption" class="font-serif text-2xl sm:text-4xl text-ivory mb-6 max-w-2xl"></h3>
+
+            <div class="flex items-center gap-4">
+                <button id="slidePrevBtn" class="w-10 h-10 rounded-full bg-ivory/10 hover:bg-ivory/25 text-ivory flex items-center justify-center transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <button id="slidePlayPauseBtn" class="px-5 py-2 rounded-full bg-champagne text-burgundy-deep font-medium text-sm hover:bg-champagne-light transition-colors flex items-center gap-2">
+                    <span id="slidePlayPauseText">Pause</span>
+                </button>
+                <button id="slideNextBtn" class="w-10 h-10 rounded-full bg-ivory/10 hover:bg-ivory/25 text-ivory flex items-center justify-center transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-burgundy-deep text-ivory text-xs sm:text-sm shadow-xl opacity-0 pointer-events-none transition-all duration-300">
+        Saved!
+    </div>
+
+    <!-- Hidden single-card file input for replacing an individual gallery photo -->
+    <input type="file" id="replacePhotoInput" accept="image/*" class="hidden">
+
+    <script>
+        /* =====================================================================
+           1. INDEXEDDB STORAGE LAYER (Supports large local photos seamlessly)
+        ===================================================================== */
+        const DB_NAME = 'MummaPapaAnniversaryDB';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'anniversaryData';
+
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME);
+                    }
+                };
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function dbGet(key) {
+            try {
+                const db = await openDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readonly');
+                    const req = tx.objectStore(STORE_NAME).get(key);
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+            } catch (err) {
+                console.error('IndexedDB get error:', err);
+                return null;
+            }
+        }
+
+        async function dbSet(key, value) {
+            try {
+                const db = await openDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    const req = tx.objectStore(STORE_NAME).put(value, key);
+                    req.onsuccess = () => resolve(true);
+                    req.onerror = () => reject(req.error);
+                });
+            } catch (err) {
+                console.error('IndexedDB set error:', err);
+                return false;
+            }
+        }
+
+        /* =====================================================================
+           2. APPLICATION STATE & DEFAULT DATA
+        ===================================================================== */
+        const DEFAULT_MEMORIES = [
+            { id: 'mem-1', caption: 'The Couple', year: 'Chapter I', image: "img1.jpg", theme: 'rings' },
+            { id: 'mem-2', caption: 'Family Adventures', year: 'Chapter II', image: "fam.jpg", theme: 'mountains' },
+            { id: 'mem-3', caption: 'Favorite Laughs', year: 'Chapter III', image: "img2.jpg", theme: 'sparkles' },
+            { id: 'mem-4', caption: 'Quiet Mummaents', year: 'Chapter IV', image: "img6.jpg", theme: 'coffee' },
+            { id: 'mem-5', caption: 'Celebrations', year: 'Chapter V', image: "img5.jpg", theme: 'toast' },
+            { id: 'mem-6', caption: 'Forever & Always', year: 'Chapter VI', image: "img7.jpg", theme: 'infinity' }
+        ];
+
+        const DEFAULT_WISHES = [
+            {
+                id: 'wish-1',
+                name: 'Your Loving Family',
+                relation: 'With Gratitude',
+                message: 'Happy Anniversary! Thank you for being the heart of our family and showing us what true partnership looks like every single day.'
+            },
+            {
+                id: 'wish-2',
+                name: 'A Warm Toast',
+                relation: 'Cheers',
+                message: 'May your coffee always be warm, your travels always be joyful, and your laughter echo through the house for decades to come.'
+            }
+        ];
+
+        let state = {
+            heroTitle: 'Happy Anniversary, Mumma & Papa',
+            heroSubtitle: 'Every year together is a testament to your grace, laughter, and unwavering devotion.',
+            weddingDate: '2001-12-08',
+            heroPhoto: null,
+            memories: [...DEFAULT_MEMORIES],
+            letterBody: `Watching the two of you build a life together has been our greatest privilege. Through every season, you have shown us what patience, kindness, and unconditional love truly look like.\n\nThank you for the laughter around the dinner table, the quiet support during life's storms, and the warm home you’ve always created for us. May the years ahead bring you endless joy, health, and new adventures side by side.`,
+            letterSignature: 'With all our love, Forever & Always',
+            wishes: [...DEFAULT_WISHES],
+            viewMode: 'grid', // 'grid' or 'polaroid'
+            giftMode: false
+        };
+
+        let activeReplaceId = null;
+        let lightboxIndex = 0;
+        let slideshowIndex = 0;
+        let slideshowTimer = null;
+        let slideshowPlaying = true;
+
+        /* =====================================================================
+           3. UTILITIES (Toast & Image Reader)
+        ===================================================================== */
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2400);
+        }
+
+        function readFileAsDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function getPlaceholderSVG(theme) {
+            const icons = {
+                rings: `<circle cx="48" cy="54" r="18" stroke="#C8A26B" stroke-width="2"/><circle cx="72" cy="54" r="18" stroke="#C8A26B" stroke-width="2"/>`,
+                mountains: `<path d="M24 76L48 40L66 64L78 48L96 76H24Z" stroke="#C8A26B" stroke-width="2" stroke-linejoin="round"/><circle cx="80" cy="34" r="6" stroke="#7A3542" stroke-width="1.5" opacity="0.6"/>`,
+                sparkles: `<path d="M60 28L65 46L83 51L65 56L60 74L55 56L37 51L55 46L60 28Z" stroke="#C8A26B" stroke-width="2" stroke-linejoin="round"/>`,
+                coffee: `<path d="M40 46H74V64C74 72 67 78 57 78C47 78 40 72 40 64V46Z" stroke="#C8A26B" stroke-width="2"/><path d="M74 50H80C84 50 86 53 86 57C86 61 84 64 80 64H74" stroke="#C8A26B" stroke-width="2"/><path d="M50 36C50 32 54 32 54 28M62 36C62 32 66 32 66 28" stroke="#7A3542" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>`,
+                toast: `<path d="M44 34L48 56C49 61 53 64 58 64M48 64V78M42 78H54" stroke="#C8A26B" stroke-width="2" stroke-linecap="round"/><path d="M76 34L72 56C71 61 67 64 62 64M72 64V78M66 78H78" stroke="#C8A26B" stroke-width="2" stroke-linecap="round"/>`,
+                infinity: `<path d="M42 54C42 46 49 42 55 47L65 57C71 62 78 58 78 50C78 42 71 38 65 43L55 53C49 58 42 54 42 54Z" stroke="#C8A26B" stroke-width="2"/>`
+            };
+            const svgBody = icons[theme] || icons.sparkles;
+            return `
+                <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#FBF7F0] via-[#F4EAE0] to-[#ECE0D1] p-6 text-center select-none">
+                    <svg class="w-24 h-24 mb-2 opacity-90" viewBox="0 0 120 100" fill="none">${svgBody}</svg>
+                    <span class="text-xs uppercase tracking-[0.2em] text-champagne font-medium edit-only">Click to add photo</span>
+                </div>
+            `;
+        }
+
+        /* =====================================================================
+           4. LIVE MILESTONE COUNTER
+        ===================================================================== */
+        function updateMilestoneCounter() {
+            const dateStr = state.weddingDate || '2001-12-08';
+            const parts = dateStr.split('-').map(Number);
+            const start = new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0);
+            const now = new Date();
+
+            // Display formatted date
+            const formatted = start.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('weddingDateDisplay').textContent = formatted;
+
+            if (now < start) {
+                document.getElementById('countYears').textContent = '0';
+                document.getElementById('countMonths').textContent = '0';
+                document.getElementById('countDays').textContent = '0';
+                document.getElementById('countHours').textContent = '0';
+                document.getElementById('countSubtick').textContent = 'Counting down to the big day!';
+                return;
+            }
+
+            let years = now.getFullYear() - start.getFullYear();
+            let months = now.getMonth() - start.getMonth();
+            let days = now.getDate() - start.getDate();
+
+            if (days < 0) {
+                months -= 1;
+                const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+                days += prevMonth.getDate();
+            }
+            if (months < 0) {
+                years -= 1;
+                months += 12;
+            }
+
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+
+            document.getElementById('countYears').textContent = years;
+            document.getElementById('countMonths').textContent = months;
+            document.getElementById('countDays').textContent = days;
+            document.getElementById('countHours').textContent = hours;
+            document.getElementById('countSubtick').textContent =
+                `...plus ${minutes} minutes and ${seconds} seconds of love & counting.`;
+        }
+
+        /* =====================================================================
+           5. GALLERY RENDERING & INTERACTIONS
+        ===================================================================== */
+        function renderGallery() {
+            const grid = document.getElementById('galleryGrid');
+            grid.innerHTML = '';
+
+            state.memories.forEach((mem, index) => {
+                const isPolaroid = state.viewMode === 'polaroid';
+                const tilt = isPolaroid ? ((index % 2 === 0 ? -1.2 : 1.2) + (index % 3 === 0 ? 0.5 : -0.4)) : 0;
+
+                const card = document.createElement('article');
+                card.className = isPolaroid
+                    ? 'polaroid-card rounded-sm flex flex-col relative group'
+                    : 'glass-card rounded-3xl overflow-hidden flex flex-col relative group transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl';
+
+                if (isPolaroid) {
+                    card.style.transform = `rotate(${tilt}deg)`;
+                }
+
+                const visualHTML = mem.image
+                    ? `<img src="${mem.image}" alt="${mem.caption}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">`
+                    : getPlaceholderSVG(mem.theme);
+
+                card.innerHTML = `
+                    <div class="relative w-full ${isPolaroid ? 'aspect-square' : 'aspect-[4/3]'} overflow-hidden ${isPolaroid ? 'rounded-xs' : ''} bg-cream cursor-pointer" data-action="open-or-upload" data-id="${mem.id}">
+                        ${visualHTML}
+                        
+                        <!-- Edit Mode Floating Action Buttons -->
+                        <div class="edit-only absolute top-3 right-3 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity z-20">
+                            <button type="button" data-action="replace" data-id="${mem.id}" title="Replace Photo"
+                                    class="w-8 h-8 rounded-full bg-ivory/95 text-burgundy hover:bg-burgundy hover:text-ivory flex items-center justify-center shadow-md transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                            </button>
+                            <button type="button" data-action="delete" data-id="${mem.id}" title="Remove Card"
+                                    class="w-8 h-8 rounded-full bg-ivory/95 text-rosewood hover:bg-rosewood hover:text-ivory flex items-center justify-center shadow-md transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="${isPolaroid ? 'pt-4 px-1 text-center' : 'p-5'}">
+                        <div contenteditable="true" spellcheck="false" data-field="year" data-id="${mem.id}"
+                             class="editable-field inline-block text-[11px] uppercase tracking-[0.2em] text-champagne font-semibold mb-1">
+                            ${mem.year}
+                        </div>
+                        <h3 contenteditable="true" spellcheck="false" data-field="caption" data-id="${mem.id}"
+                            class="editable-field font-serif text-lg sm:text-xl text-burgundy-deep font-medium leading-snug block">
+                            ${mem.caption}
+                        </h3>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+
+            // Bind inline caption/year editing
+            grid.querySelectorAll('[contenteditable="true"]').forEach(el => {
+                el.addEventListener('blur', async () => {
+                    const id = el.dataset.id;
+                    const field = el.dataset.field;
+                    const mem = state.memories.find(m => m.id === id);
+                    if (mem && mem[field] !== el.textContent.trim()) {
+                        mem[field] = el.textContent.trim() || (field === 'year' ? 'Memory' : 'Untitled');
+                        await dbSet('memories', state.memories);
+                        showToast('Memory updated');
+                    }
+                });
+            });
+
+            // Bind card actions
+            grid.querySelectorAll('[data-action]').forEach(el => {
+                el.addEventListener('click', async (e) => {
+                    const action = el.dataset.action;
+                    const id = el.dataset.id;
+                    const idx = state.memories.findIndex(m => m.id === id);
+
+                    if (action === 'replace') {
+                        e.stopPropagation();
+                        activeReplaceId = id;
+                        document.getElementById('replacePhotoInput').click();
+                    } else if (action === 'delete') {
+                        e.stopPropagation();
+                        state.memories = state.memories.filter(m => m.id !== id);
+                        await dbSet('memories', state.memories);
+                        renderGallery();
+                        showToast('Memory removed');
+                    } else if (action === 'open-or-upload') {
+                        const mem = state.memories[idx];
+                        if (!mem.image && !state.giftMode) {
+                            activeReplaceId = id;
+                            document.getElementById('replacePhotoInput').click();
+                        } else {
+                            openLightbox(idx);
+                        }
+                    }
+                });
+            });
+        }
+
+        /* =====================================================================
+           6. LIGHTBOX MODAL
+        ===================================================================== */
+        function openLightbox(index) {
+            if (!state.memories.length) return;
+            lightboxIndex = (index + state.memories.length) % state.memories.length;
+            const mem = state.memories[lightboxIndex];
+
+            const visual = document.getElementById('lightboxVisual');
+            visual.innerHTML = mem.image
+                ? `<img src="${mem.image}" alt="${mem.caption}" class="max-h-[70vh] w-auto object-contain rounded-xl shadow-2xl">`
+                : `<div class="w-80 h-80 sm:w-96 sm:h-96 rounded-2xl overflow-hidden shadow-2xl">${getPlaceholderSVG(mem.theme)}</div>`;
+
+            document.getElementById('lightboxYear').textContent = mem.year;
+            document.getElementById('lightboxCaption').textContent = mem.caption;
+            document.getElementById('lightboxModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightboxModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        /* =====================================================================
+           7. CINEMATIC KEN BURNS SLIDESHOW
+        ===================================================================== */
+        function getSlideshowItems() {
+            const items = [];
+            if (state.heroPhoto) {
+                items.push({ image: state.heroPhoto, caption: state.heroTitle, year: 'Our Celebration' });
+            }
+            state.memories.forEach(m => {
+                items.push({ image: m.image, caption: m.caption, year: m.year, theme: m.theme });
+            });
+            return items;
+        }
+
+        function renderSlide() {
+            const items = getSlideshowItems();
+            if (!items.length) return;
+            slideshowIndex = (slideshowIndex + items.length) % items.length;
+            const item = items[slideshowIndex];
+
+            const stage = document.getElementById('slideshowStage');
+            stage.innerHTML = '';
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'w-full h-full flex items-center justify-center transition-opacity duration-1000 opacity-0';
+
+            if (item.image) {
+                const img = document.createElement('img');
+                img.src = item.image;
+                img.alt = item.caption;
+                img.className = `w-full h-full object-cover ken-burns-active ${slideshowPlaying ? '' : 'ken-burns-paused'}`;
+                wrapper.appendChild(img);
+            } else {
+                const box = document.createElement('div');
+                box.className = 'w-80 h-80 sm:w-[440px] sm:h-[440px] rounded-3xl overflow-hidden shadow-2xl';
+                box.innerHTML = getPlaceholderSVG(item.theme);
+                wrapper.appendChild(box);
+            }
+
+            stage.appendChild(wrapper);
+            requestAnimationFrame(() => wrapper.classList.remove('opacity-0'));
+
+            document.getElementById('slideYear').textContent = item.year;
+            document.getElementById('slideCaption').textContent = item.caption;
+        }
+
+        function startSlideshow() {
+            slideshowIndex = 0;
+            slideshowPlaying = true;
+            document.getElementById('slidePlayPauseText').textContent = 'Pause';
+            document.getElementById('slideshowModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            renderSlide();
+            clearInterval(slideshowTimer);
+            slideshowTimer = setInterval(() => {
+                if (slideshowPlaying) {
+                    slideshowIndex++;
+                    renderSlide();
+                }
+            }, 6500);
+        }
+
+        function stopSlideshow() {
+            clearInterval(slideshowTimer);
+            document.getElementById('slideshowModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        /* =====================================================================
+           8. FAMILY WISHES WALL
+        ===================================================================== */
+        function renderWishes() {
+            const grid = document.getElementById('wishesGrid');
+            grid.innerHTML = '';
+
+            state.wishes.forEach(wish => {
+                const card = document.createElement('div');
+                card.className = 'glass-card rounded-3xl p-6 flex flex-col justify-between relative group transition-all duration-300 hover:-translate-y-1 hover:shadow-lg';
+                card.innerHTML = `
+                    <button type="button" data-delete-wish="${wish.id}" title="Remove Wish"
+                            class="edit-only absolute top-4 right-4 w-7 h-7 rounded-full bg-cream text-rosewood/70 hover:bg-rosewood hover:text-ivory flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                    <div>
+                        <span class="font-serif text-4xl text-champagne/45 leading-none block mb-2">“</span>
+                        <p class="font-editorial text-lg sm:text-xl text-burgundy-deep leading-relaxed mb-5">${wish.message}</p>
+                    </div>
+                    <div class="pt-3 border-t border-champagne/20 flex items-center justify-between">
+                        <span class="font-serif font-medium text-burgundy text-sm sm:text-base">${wish.name}</span>
+                        ${wish.relation ? `<span class="text-[11px] uppercase tracking-widest text-champagne font-medium">${wish.relation}</span>` : ''}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            grid.querySelectorAll('[data-delete-wish]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const id = btn.dataset.deleteWish;
+                    state.wishes = state.wishes.filter(w => w.id !== id);
+                    await dbSet('wishes', state.wishes);
+                    renderWishes();
+                    showToast('Note removed');
+                });
+            });
+        }
+
+        /* =====================================================================
+           9. FLOATING GOLDEN BOKEH & PETALS CANVAS
+        ===================================================================== */
+        function initBokehCanvas() {
+            const canvas = document.getElementById('bokehCanvas');
+            const ctx = canvas.getContext('2d');
+            let width, height, particles = [];
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const count = Math.min(36, Math.floor(window.innerWidth / 38));
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 14 + 4,
+                    dx: (Math.random() - 0.5) * 0.25,
+                    dy: -(Math.random() * 0.35 + 0.1),
+                    alpha: Math.random() * 0.28 + 0.08,
+                    type: Math.random() > 0.35 ? 'bokeh' : 'petal',
+                    angle: Math.random() * Math.PI * 2,
+                    spin: (Math.random() - 0.5) * 0.012
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                for (const p of particles) {
+                    p.x += p.dx;
+                    p.y += p.dy;
+                    p.angle += p.spin;
+
+                    if (p.y < -30) { p.y = height + 30; p.x = Math.random() * width; }
+                    if (p.x < -30) p.x = width + 30;
+                    if (p.x > width + 30) p.x = -30;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    if (p.type === 'bokeh') {
+                        const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, p.r);
+                        grad.addColorStop(0, `rgba(200, 162, 107, ${p.alpha})`);
+                        grad.addColorStop(1, 'rgba(200, 162, 107, 0)');
+                        ctx.fillStyle = grad;
+                        ctx.beginPath();
+                        ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        ctx.rotate(p.angle);
+                        ctx.fillStyle = `rgba(182, 114, 124, ${p.alpha * 0.75})`;
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, p.r * 0.55, p.r * 0.28, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        /* =====================================================================
+           10. INITIALIZATION & EVENT LISTENERS
+        ===================================================================== */
+        async function loadSavedState() {
+            const keys = ['heroTitle', 'heroSubtitle', 'weddingDate', 'heroPhoto', 'memories', 'letterBody', 'letterSignature', 'wishes'];
+            for (const key of keys) {
+                const val = await dbGet(key);
+                if (val !== undefined && val !== null) {
+                    state[key] = val;
+                }
+            }
+
+            // Apply loaded state to DOM
+            document.getElementById('heroTitle').textContent = state.heroTitle;
+            document.getElementById('heroSubtitle').textContent = state.heroSubtitle;
+            document.getElementById('weddingDateInput').value = state.weddingDate;
+            document.getElementById('letterBody').textContent = state.letterBody;
+            document.getElementById('letterSignature').textContent = state.letterSignature;
+
+            if (state.heroPhoto) {
+                const img = document.getElementById('heroPhotoImg');
+                img.src = state.heroPhoto;
+                img.classList.remove('hidden');
+                document.getElementById('heroPlaceholder').classList.add('hidden');
+            }
+
+            updateMilestoneCounter();
+            renderGallery();
+            renderWishes();
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            initBokehCanvas();
+            await loadSavedState();
+            setInterval(updateMilestoneCounter, 1000);
+
+            // Scroll Reveal Observer
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('visible');
+                });
+            }, { threshold: 0.12 });
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+            // Hero Editable Fields
+            document.getElementById('heroTitle').addEventListener('blur', async (e) => {
+                state.heroTitle = e.target.textContent.trim();
+                await dbSet('heroTitle', state.heroTitle);
+                showToast('Title saved');
+            });
+            document.getElementById('heroSubtitle').addEventListener('blur', async (e) => {
+                state.heroSubtitle = e.target.textContent.trim();
+                await dbSet('heroSubtitle', state.heroSubtitle);
+                showToast('Subtitle saved');
+            });
+
+            // Wedding Date Picker
+            document.getElementById('weddingDateInput').addEventListener('change', async (e) => {
+                if (e.target.value) {
+                    state.weddingDate = e.target.value;
+                    await dbSet('weddingDate', state.weddingDate);
+                    updateMilestoneCounter();
+                    showToast('Wedding date updated');
+                }
+            });
+
+            // Hero Photo Upload
+            document.getElementById('heroPhotoContainer').addEventListener('click', () => {
+                if (!state.giftMode) document.getElementById('heroPhotoInput').click();
+            });
+            document.getElementById('heroPhotoInput').addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const dataUrl = await readFileAsDataURL(file);
+                state.heroPhoto = dataUrl;
+                await dbSet('heroPhoto', dataUrl);
+                const img = document.getElementById('heroPhotoImg');
+                img.src = dataUrl;
+                img.classList.remove('hidden');
+                document.getElementById('heroPlaceholder').classList.add('hidden');
+                showToast('Hero photo saved!');
+            });
+
+            // Multi-Photo Upload & Drag-and-Drop
+            const dropZone = document.getElementById('dropZone');
+            const multiInput = document.getElementById('multiPhotoInput');
+
+            async function handleMultipleFiles(files) {
+                if (!files || !files.length) return;
+                let added = 0;
+                for (const file of files) {
+                    if (!file.type.startsWith('image/')) continue;
+                    const dataUrl = await readFileAsDataURL(file);
+                    // Fill first empty placeholder if available, else append
+                    const emptySlot = state.memories.find(m => !m.image);
+                    if (emptySlot) {
+                        emptySlot.image = dataUrl;
+                    } else {
+                        state.memories.push({
+                            id: 'mem-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                            caption: file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' '),
+                            year: new Date().getFullYear().toString(),
+                            image: dataUrl,
+                            theme: 'sparkles'
+                        });
+                    }
+                    added++;
+                }
+                if (added > 0) {
+                    await dbSet('memories', state.memories);
+                    renderGallery();
+                    showToast(`Added ${added} photo${added > 1 ? 's' : ''}!`);
+                }
+            }
+
+            dropZone.addEventListener('click', () => multiInput.click());
+            multiInput.addEventListener('change', (e) => {
+                handleMultipleFiles(e.target.files);
+                multiInput.value = '';
+            });
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('border-champagne', 'bg-cream');
+            });
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('border-champagne', 'bg-cream');
+            });
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('border-champagne', 'bg-cream');
+                handleMultipleFiles(e.dataTransfer.files);
+            });
+
+            // Single Card Photo Replace
+            document.getElementById('replacePhotoInput').addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file || !activeReplaceId) return;
+                const dataUrl = await readFileAsDataURL(file);
+                const mem = state.memories.find(m => m.id === activeReplaceId);
+                if (mem) {
+                    mem.image = dataUrl;
+                    await dbSet('memories', state.memories);
+                    renderGallery();
+                    showToast('Photo updated!');
+                }
+                activeReplaceId = null;
+                e.target.value = '';
+            });
+
+            // View Mode Toggle (Grid vs Polaroid)
+            const viewGridBtn = document.getElementById('viewGridBtn');
+            const viewPolaroidBtn = document.getElementById('viewPolaroidBtn');
+            viewGridBtn.addEventListener('click', () => {
+                state.viewMode = 'grid';
+                viewGridBtn.classList.add('bg-burgundy', 'text-ivory');
+                viewGridBtn.classList.remove('text-burgundy');
+                viewPolaroidBtn.classList.remove('bg-burgundy', 'text-ivory');
+                viewPolaroidBtn.classList.add('text-burgundy');
+                renderGallery();
+            });
+            viewPolaroidBtn.addEventListener('click', () => {
+                state.viewMode = 'polaroid';
+                viewPolaroidBtn.classList.add('bg-burgundy', 'text-ivory');
+                viewPolaroidBtn.classList.remove('text-burgundy');
+                viewGridBtn.classList.remove('bg-burgundy', 'text-ivory');
+                viewGridBtn.classList.add('text-burgundy');
+                renderGallery();
+            });
+
+            // Lightbox Controls & Keyboard Navigation
+            document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+            document.getElementById('lightboxPrev').addEventListener('click', () => openLightbox(lightboxIndex - 1));
+            document.getElementById('lightboxNext').addEventListener('click', () => openLightbox(lightboxIndex + 1));
+            document.getElementById('lightboxModal').addEventListener('click', (e) => {
+                if (e.target.id === 'lightboxModal') closeLightbox();
+            });
+            window.addEventListener('keydown', (e) => {
+                const lbOpen = !document.getElementById('lightboxModal').classList.contains('hidden');
+                const ssOpen = !document.getElementById('slideshowModal').classList.contains('hidden');
+                if (lbOpen) {
+                    if (e.key === 'Escape') closeLightbox();
+                    if (e.key === 'ArrowLeft') openLightbox(lightboxIndex - 1);
+                    if (e.key === 'ArrowRight') openLightbox(lightboxIndex + 1);
+                } else if (ssOpen) {
+                    if (e.key === 'Escape') stopSlideshow();
+                    if (e.key === 'ArrowLeft') { slideshowIndex--; renderSlide(); }
+                    if (e.key === 'ArrowRight') { slideshowIndex++; renderSlide(); }
+                }
+            });
+
+            // Slideshow Controls
+            document.getElementById('navSlideshowBtn').addEventListener('click', startSlideshow);
+            document.getElementById('gallerySlideshowBtn').addEventListener('click', startSlideshow);
+            document.getElementById('slideshowClose').addEventListener('click', stopSlideshow);
+            document.getElementById('slidePrevBtn').addEventListener('click', () => { slideshowIndex--; renderSlide(); });
+            document.getElementById('slideNextBtn').addEventListener('click', () => { slideshowIndex++; renderSlide(); });
+            document.getElementById('slidePlayPauseBtn').addEventListener('click', () => {
+                slideshowPlaying = !slideshowPlaying;
+                document.getElementById('slidePlayPauseText').textContent = slideshowPlaying ? 'Pause' : 'Play';
+                const img = document.querySelector('#slideshowStage img');
+                if (img) img.classList.toggle('ken-burns-paused', !slideshowPlaying);
+            });
+
+            // Wax-Sealed Envelope Interaction
+            const envelopeContainer = document.getElementById('envelopeContainer');
+            const envelopeBox = document.getElementById('envelopeBox');
+            const letterContent = document.getElementById('letterContent');
+
+            function openEnvelope() {
+                if (envelopeContainer.classList.contains('envelope-open')) return;
+                envelopeContainer.classList.add('envelope-open');
+                envelopeBox.classList.remove('cursor-pointer');
+                setTimeout(() => {
+                    letterContent.classList.remove('hidden');
+                }, 420);
+            }
+
+            document.getElementById('waxSealBtn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                openEnvelope();
+            });
+            envelopeBox.addEventListener('click', () => {
+                if (!envelopeContainer.classList.contains('envelope-open')) openEnvelope();
+            });
+            document.getElementById('closeLetterBtn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                letterContent.classList.add('hidden');
+                envelopeContainer.classList.remove('envelope-open');
+                envelopeBox.classList.add('cursor-pointer');
+            });
+
+            // Letter Auto-Save
+            document.getElementById('letterBody').addEventListener('blur', async (e) => {
+                state.letterBody = e.target.innerText;
+                await dbSet('letterBody', state.letterBody);
+                showToast('Letter saved');
+            });
+            document.getElementById('letterSignature').addEventListener('blur', async (e) => {
+                state.letterSignature = e.target.textContent.trim();
+                await dbSet('letterSignature', state.letterSignature);
+                showToast('Signature saved');
+            });
+
+            // Family Wishes Form
+            document.getElementById('wishForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('wishName').value.trim();
+                const relation = document.getElementById('wishRelation').value.trim();
+                const message = document.getElementById('wishMessage').value.trim();
+                if (!name || !message) return;
+
+                state.wishes.unshift({
+                    id: 'wish-' + Date.now(),
+                    name,
+                    relation,
+                    message
+                });
+                await dbSet('wishes', state.wishes);
+                renderWishes();
+                e.target.reset();
+                showToast('Keepsake note posted!');
+            });
+
+            // Gift Mode Toggle
+            document.getElementById('giftModeToggle').addEventListener('click', () => {
+                state.giftMode = !state.giftMode;
+                document.body.classList.toggle('gift-mode', state.giftMode);
+                document.querySelectorAll('[contenteditable]').forEach(el => {
+                    el.setAttribute('contenteditable', state.giftMode ? 'false' : 'true');
+                });
+                document.getElementById('giftModeLabel').textContent = state.giftMode ? 'Exit Gift Mode' : 'Switch to Gift Mode';
+                document.getElementById('giftModeDot').className = state.giftMode
+                    ? 'w-2.5 h-2.5 rounded-full bg-emerald-400'
+                    : 'w-2.5 h-2.5 rounded-full bg-champagne';
+                showToast(state.giftMode ? 'Gift Mode enabled — ready to present!' : 'Edit Mode enabled');
+            });
+        });
+    </script>
+</body>
+</html>
